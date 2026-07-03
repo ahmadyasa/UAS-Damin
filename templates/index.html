@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat & Dog Vision AI</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons for modern UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    
+    <div class="container">
+        <header>
+            <nav class="top-nav">
+                <a href="/" class="nav-link active"><i class="ph ph-paw-print"></i> Cat & Dog</a>
+                <a href="/projek1" class="nav-link"><i class="ph ph-car-profile"></i> US Accidents</a>
+            </nav>
+            <div class="logo">
+                <i class="ph ph-paw-print"></i>
+            </div>
+            <h1>Vision<span class="highlight">AI</span></h1>
+            <p>Unggah gambar kucing atau anjing, dan biarkan AI kami menebaknya dengan akurat.</p>
+        </header>
+
+        <main class="glass-panel">
+            <div class="upload-area" id="upload-area">
+                <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg" hidden>
+                
+                <div class="upload-content" id="upload-content">
+                    <i class="ph ph-cloud-arrow-up icon-large"></i>
+                    <h3>Drag & Drop gambar ke sini</h3>
+                    <p>atau</p>
+                    <button class="btn-primary" id="browse-btn">Jelajahi File</button>
+                    <span class="file-hint">Mendukung: JPG, PNG, JPEG</span>
+                </div>
+
+                <div class="preview-container hidden" id="preview-container">
+                    <img id="image-preview" src="" alt="Preview Gambar">
+                    <button class="btn-secondary btn-icon" id="remove-btn">
+                        <i class="ph ph-trash"></i> Hapus Gambar
+                    </button>
+                </div>
+            </div>
+
+            <div class="action-area">
+                <button class="btn-predict hidden" id="predict-btn">
+                    <i class="ph ph-magic-wand"></i> Prediksi Gambar
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state hidden" id="loading-state">
+                <div class="spinner"></div>
+                <p>AI sedang menganalisis gambar...</p>
+            </div>
+
+            <!-- Result State -->
+            <div class="result-state hidden" id="result-state">
+                <div class="result-badge" id="result-badge">
+                    <i class="ph" id="result-icon"></i>
+                    <h2 id="result-text">Kucing</h2>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" id="confidence-fill"></div>
+                </div>
+                <p class="confidence-text">Akurasi: <span id="confidence-value">98.5%</span></p>
+            </div>
+        </main>
+        
+        <footer>
+            <p>&copy; 2024 Data Mining Project - CNN Image Classification</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Accidents Prediction AI</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons for modern UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .form-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 8px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .input-group label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.8);
+        }
+        .input-group input, .input-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus, .input-group select:focus {
+            border-color: #a78bfa;
+            background: rgba(0,0,0,0.4);
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #a78bfa;
+            margin-top: 3px;
+        }
+        .top-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, #a78bfa, #ec4899);
+            color: white;
+            box-shadow: 0 4px 15px rgba(167, 139, 250, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    
+    <div class="container" style="max-width: 900px;">
+        <header>
+            <nav class="top-nav">
+                <a href="/" class="nav-link"><i class="ph ph-paw-print"></i> Cat & Dog</a>
+                <a href="/projek1" class="nav-link active"><i class="ph ph-car-profile"></i> US Accidents</a>
+            </nav>
+            <div class="logo">
+                <i class="ph ph-warning-circle"></i>
+            </div>
+            <h1>Traffic<span class="highlight">Predictor</span></h1>
+            <p>Prediksi tingkat keparahan kecelakaan lalu lintas (Severity 1-4) berdasarkan data waktu, cuaca, dan lokasi.</p>
+        </header>
+
+        <main class="glass-panel">
+            <form id="prediction-form">
+                
+                <div class="form-section">
+                    <h3><i class="ph ph-map-pin"></i> Lokasi & Waktu</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Start Latitude</label>
+                            <input type="number" step="any" id="Start_Lat" value="39.8651" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Garis lintang lokasi kecelakaan.</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Start Longitude</label>
+                            <input type="number" step="any" id="Start_Lng" value="-84.0587" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Garis bujur lokasi kecelakaan.</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Distance (mi)</label>
+                            <input type="number" step="any" id="Distance(mi)" value="0.01" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Panjang jalan yang terdampak (mil).</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Jam (0-23)</label>
+                            <input type="number" id="Hour" min="0" max="23" value="12" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Waktu kejadian kecelakaan.</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Hari (0=Senin, 6=Minggu)</label>
+                            <input type="number" id="Day_of_Week" min="0" max="6" value="2" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Hari kejadian dalam seminggu.</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Matahari</label>
+                            <select id="Sunrise_Sunset">
+                                <option value="0">Day (Siang)</option>
+                                <option value="1">Night (Malam)</option>
+                            </select>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Fase terang/gelap.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="ph ph-cloud-sun"></i> Kondisi Cuaca</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Temperature (F)</label>
+                            <input type="number" step="any" id="Temperature(F)" value="65.0" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Suhu udara (Fahrenheit).</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Humidity (%)</label>
+                            <input type="number" step="any" id="Humidity(%)" value="50.0" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Persentase kelembaban udara.</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Pressure (in)</label>
+                            <input type="number" step="any" id="Pressure(in)" value="29.9" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Tekanan udara (inci merkuri).</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Visibility (mi)</label>
+                            <input type="number" step="any" id="Visibility(mi)" value="10.0" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Jarak pandang (mil).</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Wind Speed (mph)</label>
+                            <input type="number" step="any" id="Wind_Speed(mph)" value="5.0" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Kecepatan angin (mil/jam).</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Precipitation (in)</label>
+                            <input type="number" step="any" id="Precipitation(in)" value="0.0" required>
+                            <small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Curah hujan (inci).</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3><i class="ph ph-road-horizon"></i> Fitur Jalan / POI</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item"><input type="checkbox" id="Amenity"> <div><label>Amenity</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Fasilitas umum berdekatan</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Bump"> <div><label>Bump</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Ada polisi tidur</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Crossing"> <div><label>Crossing</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Tempat penyeberangan</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Give_Way"> <div><label>Give Way</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Rambu beri jalan</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Junction"> <div><label>Junction</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Persimpangan jalan</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="No_Exit"> <div><label>No Exit</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Tanda jalan buntu</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Railway"> <div><label>Railway</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Perlintasan kereta api</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Roundabout"> <div><label>Roundabout</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Ada bundaran</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Station"> <div><label>Station</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Stasiun/pemberhentian</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Stop"> <div><label>Stop</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Rambu berhenti</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Traffic_Calming"> <div><label>Traffic Calming</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Penenang lalu lintas</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Traffic_Signal"> <div><label>Traffic Signal</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Lampu lalu lintas</small></div></div>
+                        <div class="checkbox-item"><input type="checkbox" id="Turning_Loop"> <div><label>Turning Loop</label><br><small style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Putaran jalan (loop)</small></div></div>
+                    </div>
+                </div>
+
+                <div class="action-area" style="margin-top: 30px;">
+                    <button type="submit" class="btn-predict" id="predict-btn" style="width: 100%;">
+                        <i class="ph ph-magic-wand"></i> Prediksi Severity
+                    </button>
+                </div>
+            </form>
+
+            <!-- Loading State -->
+            <div class="loading-state hidden" id="loading-state" style="margin-top: 20px;">
+                <div class="spinner"></div>
+                <p>AI sedang menganalisis data...</p>
+            </div>
+
+            <!-- Result State -->
+            <div class="result-state hidden" id="result-state" style="margin-top: 20px;">
+                <div class="result-badge" id="result-badge" style="width: 100%; padding: 30px;">
+                    <i class="ph ph-car-profile" id="result-icon"></i>
+                    <h2 id="result-text" style="font-size: 2.5rem; margin-top: 15px;">Prediksi: KEPARAHAN TINGKAT 2</h2>
+                    <p id="result-desc" style="margin-top: 15px; color: rgba(255,255,255,0.9); font-size: 1.1rem; line-height: 1.6;"><strong>Arti:</strong> Kecelakaan akan menyebabkan lalu lintas melambat. Antrean kendaraan mungkin terjadi, tetapi jalan tidak sampai tertutup total dan kendaraan masih bisa mengalir. <em>(Ini adalah output yang paling sering muncul karena mayoritas data kecelakaan di AS berada di level ini)</em>.</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>&copy; 2024 Data Mining Project - US Accidents Classification</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('prediction-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('predict-btn');
+            const loading = document.getElementById('loading-state');
+            const resultState = document.getElementById('result-state');
+            const resultText = document.getElementById('result-text');
+            const resultBadge = document.getElementById('result-badge');
+            
+            // Tampilkan loading
+            btn.classList.add('hidden');
+            resultState.classList.add('hidden');
+            loading.classList.remove('hidden');
+            
+            // Kumpulkan data
+            const features = [
+                'Start_Lat', 'Start_Lng', 'Distance(mi)', 'Temperature(F)', 'Humidity(%)',
+                'Pressure(in)', 'Visibility(mi)', 'Wind_Speed(mph)', 'Precipitation(in)',
+                'Hour', 'Day_of_Week', 'Sunrise_Sunset'
+            ];
+            
+            const boolFeatures = [
+                'Amenity', 'Bump', 'Crossing', 'Give_Way', 'Junction', 'No_Exit', 'Railway',
+                'Roundabout', 'Station', 'Stop', 'Traffic_Calming', 'Traffic_Signal', 'Turning_Loop'
+            ];
+            
+            const data = {};
+            
+            features.forEach(f => {
+                data[f] = document.getElementById(f).value;
+            });
+            
+            boolFeatures.forEach(f => {
+                data[f] = document.getElementById(f).checked ? 1 : 0;
+            });
+            
+            try {
+                const response = await fetch('/predict_projek1', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                // Sembunyikan loading
+                loading.classList.add('hidden');
+                btn.classList.remove('hidden');
+                
+                if(response.ok) {
+                    resultState.classList.remove('hidden');
+                    resultText.textContent = "Prediksi: " + result.prediction;
+                    
+                    const descEl = document.getElementById('result-desc');
+                    let artiText = "";
+                    if(result.severity == 1) {
+                        artiText = "Kecelakaan sangat ringan dengan dampak minimal pada kelancaran lalu lintas. Kendaraan yang terlibat kemungkinan sudah menepi dengan cepat, dan lalu lintas tetap mengalir normal tanpa hambatan yang berarti.";
+                    } else if(result.severity == 2) {
+                        artiText = "Kecelakaan akan menyebabkan lalu lintas melambat. Antrean kendaraan mungkin terjadi, tetapi jalan tidak sampai tertutup total dan kendaraan masih bisa mengalir. <em>(Ini adalah output yang paling sering muncul karena mayoritas data kecelakaan di AS berada di level ini)</em>.";
+                    } else if(result.severity == 3) {
+                        artiText = "Kecelakaan cukup parah dan menyebabkan penundaan lalu lintas yang signifikan. Sebagian atau beberapa lajur jalan kemungkinan besar ditutup untuk proses evakuasi dan pembersihan, yang mengakibatkan kemacetan cukup panjang.";
+                    } else if(result.severity == 4) {
+                        artiText = "Kecelakaan sangat parah yang mengakibatkan jalan tertutup total. Kendaraan tidak bisa lewat dan lalu lintas harus dialihkan ke rute alternatif. Proses evakuasi medis darurat atau pembersihan jalan raya akan memakan waktu yang sangat lama.";
+                    }
+                    
+                    descEl.innerHTML = "<div style='margin-bottom: 15px; padding: 12px; background: rgba(0,0,0,0.2); border-left: 4px solid #a78bfa; border-radius: 6px; font-weight: 600; color: #e2e8f0;'>" + result.detail + "</div><strong>Arti Tingkat " + result.severity + ":</strong> " + artiText;
+                    
+                    // Ubah warna badge berdasarkan severity
+                    resultBadge.className = 'result-badge'; // reset
+                    if(result.severity == 1) resultBadge.style.background = 'rgba(74, 222, 128, 0.2)'; // Green
+                    if(result.severity == 2) resultBadge.style.background = 'rgba(250, 204, 21, 0.2)'; // Yellow
+                    if(result.severity == 3) resultBadge.style.background = 'rgba(249, 115, 22, 0.2)'; // Orange
+                    if(result.severity == 4) resultBadge.style.background = 'rgba(239, 68, 68, 0.2)'; // Red
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (err) {
+                loading.classList.add('hidden');
+                btn.classList.remove('hidden');
+                alert('Terjadi kesalahan koneksi.');
+            }
+        });
+    </script>
+</body>
+</html>

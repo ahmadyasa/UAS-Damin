@@ -1,0 +1,8 @@
+Flask
+Werkzeug
+Pillow
+tensorflow
+joblib
+pandas
+xgboost
+scikit-learn
